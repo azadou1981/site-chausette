@@ -25,7 +25,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .btn:hover:not(:disabled) { background: #C91D2C; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--text); cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
-.btn-google { text-align: center; background: #fff; border: 1.5px solid var(--line); border-radius: 99px; padding: .7rem 1.4rem; font-weight: 700; text-decoration: none; }
+.btn-google { display: flex; align-items: center; justify-content: center; gap: .7rem; background: #fff; border: 1.5px solid var(--line); border-radius: 99px; padding: .7rem 1.4rem; font-weight: 700; text-decoration: none; }
 .btn-google:hover { border-color: var(--text); }
 input, textarea { font: inherit; color: inherit; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: .65rem .9rem; min-width: 0; }
 .error { color: #B3001B; font-weight: 600; }

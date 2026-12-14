@@ -90,6 +90,12 @@ it('lets an admin open /admin', async () => {
   await waitFor(() => expect(screen.getByText('ADMIN')).toBeTruthy())
 })
 
+it('explains why Google sign-in did not work', async () => {
+  mockApi(null)
+  renderAt('/login?error=google_config')
+  expect((await screen.findByRole('alert')).textContent).toMatch(/pas encore activée/)
+})
+
 it('offers "Continuer avec Google" on login and register', async () => {
   for (const path of ['/login', '/register']) {
     renderAt(path)

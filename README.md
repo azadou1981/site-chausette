@@ -38,7 +38,7 @@ Frontend: `VITE_API_URL` (default http://localhost:4000).
 Production: set `NODE_ENV=production`, `JWT_SECRET`, `ADMIN_PASSWORD` (required), `FRONTEND_ORIGIN`; build the frontend with `VITE_API_URL` pointing at the API.
 
 ## Google sign-in
-Create an OAuth 2.0 *Web application* client at https://console.cloud.google.com/apis/credentials, add the authorized redirect URI `http://localhost:4000/api/auth/google/callback` (or your own `GOOGLE_REDIRECT_URI`), then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env`. Without them "Continuer avec Google" answers 503.
+Create an OAuth 2.0 *Web application* client at https://console.cloud.google.com/apis/credentials, add the authorized redirect URI `http://localhost:4000/api/auth/google/callback` (or your own `GOOGLE_REDIRECT_URI`), then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env`. Without them "Continuer avec Google" returns to the login page with an explanation.
 
 ## Test admin (development only)
 `cd backend && npm run seed:admin` creates `admin@unik.com` / `admin123` (role admin). It refuses to run when `NODE_ENV=production`.

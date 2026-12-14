@@ -20,7 +20,7 @@ export function googleRouter(env: Env, db: Db) {
   const fail = (res: import('express').Response) => res.clearCookie('g_state', stateCookie).redirect(`${env.FRONTEND_ORIGIN}/login?error=google`);
 
   r.get('/auth/google', limiter, (_req, res) => {
-    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return res.status(503).json({ error: { code: 'GOOGLE_NOT_CONFIGURED', message: 'La connexion avec Google n’est pas configurée' } });
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return res.redirect(`${env.FRONTEND_ORIGIN}/login?error=google_config`);
     const state = crypto.randomBytes(24).toString('hex');
     res.cookie('g_state', state, stateCookie);
     const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: 'code', scope: 'openid email profile', state, prompt: 'select_account' });
@@ -58,7 +58,7 @@ export function googleRouter(env: Env, db: Db) {
         }
       }
       startSession(res, userId);
-      res.clearCookie('g_state', stateCookie).redirect(env.FRONTEND_ORIGIN);
+      res.clearCookie('g_state', stateCookie).redirect(`${env.FRONTEND_ORIGIN}/shop`);
     } catch {
       fail(res);
     }

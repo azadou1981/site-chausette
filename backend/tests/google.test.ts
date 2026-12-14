@@ -22,9 +22,10 @@ async function login(db = openDb(':memory:'), state = 'good') {
 }
 
 describe('google oauth', () => {
-  it('is 503 when not configured', async () => {
+  it('returns to the login page with an explanation when not configured', async () => {
     const res = await request(createApp(loadEnv(base), openDb(':memory:'))).get('/api/auth/google');
-    expect(res.status).toBe(503);
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('http://localhost:5173/login?error=google_config');
   });
   it('redirects to Google with a state, then creates a user and a session', async () => {
     stubGoogle({ sub: 'g1', email: 'Bob@Gmail.com', email_verified: true, name: 'Bob' });
@@ -32,7 +33,7 @@ describe('google oauth', () => {
     expect(start.status).toBe(302);
     expect(start.headers.location).toMatch(/^https:\/\/accounts\.google\.com\/.*client_id=cid/);
     expect(cb.status).toBe(302);
-    expect(cb.headers.location).toBe('http://localhost:5173');
+    expect(cb.headers.location).toBe('http://localhost:5173/shop');
     const me = await agent.get('/api/auth/me');
     expect(me.body.user).toMatchObject({ email: 'bob@gmail.com', name: 'Bob', role: 'user' });
   });
