@@ -24,7 +24,7 @@ export function authRouter(env: Env, db: Db) {
 
   r.post('/auth/register', limiter, validateBody(registerSchema), async (req, res) => {
     const { name, email, password } = req.body;
-    if (findUserByEmail(db, email)) return res.status(409).json({ error: { code: 'EMAIL_TAKEN', message: 'Email already registered' } });
+    if (findUserByEmail(db, email)) return res.status(409).json({ error: { code: 'EMAIL_TAKEN', message: 'Cette adresse e-mail est déjà utilisée' } });
     const id = insertUser(db, { name, email, passwordHash: await bcrypt.hash(password, env.BCRYPT_ROUNDS) });
     startSession(res, id);
     res.status(201).json({ user: publicUser(findUserById(db, id)!) });
@@ -34,7 +34,7 @@ export function authRouter(env: Env, db: Db) {
     const { email, password } = req.body;
     const user = findUserByEmail(db, email);
     const ok = await bcrypt.compare(password, user?.password_hash ?? dummyHash);
-    if (!user || !ok) return res.status(401).json({ error: { code: 'BAD_CREDENTIALS', message: 'Invalid email or password' } });
+    if (!user || !ok) return res.status(401).json({ error: { code: 'BAD_CREDENTIALS', message: 'E-mail ou mot de passe incorrect' } });
     startSession(res, user.id);
     res.json({ user: publicUser(user) });
   });

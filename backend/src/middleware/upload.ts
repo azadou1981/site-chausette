@@ -32,17 +32,17 @@ export function uploadImage(env: Env): RequestHandler {
       filename: (_req, file, cb) => cb(null, crypto.randomBytes(16).toString('hex') + EXT[file.mimetype]),
     }),
     limits: { fileSize: MAX_BYTES, files: 1 },
-    fileFilter: (_req, file, cb) => (EXT[file.mimetype] ? cb(null, true) : cb(Object.assign(new Error('Only PNG, JPEG or WebP images'), { code: 'BAD_TYPE' }))),
+    fileFilter: (_req, file, cb) => (EXT[file.mimetype] ? cb(null, true) : cb(Object.assign(new Error('Images PNG, JPEG ou WebP uniquement'), { code: 'BAD_TYPE' }))),
   }).single('image');
   return (req, res, next) =>
     m(req, res, (e) => {
       if (!e) {
         if (req.file && !magicOk(req.file.path, req.file.mimetype)) {
           removeUpload(env, req.file.filename);
-          e = Object.assign(new Error('Not a valid image'), { code: 'BAD_TYPE' });
+          e = Object.assign(new Error('Ce fichier n’est pas une image valide'), { code: 'BAD_TYPE' });
         } else return next();
       }
       const tooBig = e.code === 'LIMIT_FILE_SIZE';
-      res.status(tooBig ? 413 : 400).json({ error: { code: tooBig ? 'FILE_TOO_LARGE' : 'BAD_UPLOAD', message: tooBig ? 'Image too large (max 2 MB)' : e.message } });
+      res.status(tooBig ? 413 : 400).json({ error: { code: tooBig ? 'FILE_TOO_LARGE' : 'BAD_UPLOAD', message: tooBig ? 'Image trop lourde (2 Mo maximum)' : e.message } });
     });
 }

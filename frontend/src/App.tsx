@@ -5,7 +5,8 @@ import Layout from './components/Layout'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import RequireAuth from './components/RequireAuth'
-import Home from './pages/Home'
+import Landing from './pages/Landing'
+import Shop from './pages/Shop'
 import Product from './pages/Product'
 import Cart from './pages/Cart'
 import Orders from './pages/Orders'
@@ -21,7 +22,8 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route element={<Layout />}>
-              <Route index element={<Home />} />
+              <Route index element={<Landing />} />
+              <Route path="shop" element={<Shop />} />
               <Route path="socks/:id" element={<Product />} />
               <Route path="cart" element={<Cart />} />
               <Route path="login" element={<Login />} />

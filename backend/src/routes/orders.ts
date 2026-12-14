@@ -34,8 +34,8 @@ export function ordersRouter(env: Env, db: Db) {
       const lines: { id: number; title: string; price: number; qty: number }[] = [];
       for (const [id, qty] of wanted) {
         const s = db.prepare('SELECT id, title, price_cents, stock FROM socks WHERE id = ?').get(id) as unknown as { id: number; title: string; price_cents: number; stock: number } | undefined;
-        if (!s) { db.exec('ROLLBACK'); return res.status(400).json({ error: { code: 'UNKNOWN_SOCK', message: `Sock ${id} does not exist` } }); }
-        if (qty > s.stock) { db.exec('ROLLBACK'); return res.status(409).json({ error: { code: 'OUT_OF_STOCK', message: `Not enough stock for ${s.title}` } }); }
+        if (!s) { db.exec('ROLLBACK'); return res.status(400).json({ error: { code: 'UNKNOWN_SOCK', message: `Un article du panier n’est plus en vente (n° ${id})` } }); }
+        if (qty > s.stock) { db.exec('ROLLBACK'); return res.status(409).json({ error: { code: 'OUT_OF_STOCK', message: `Stock insuffisant pour « ${s.title} »` } }); }
         total += s.price_cents * qty;
         lines.push({ id: s.id, title: s.title, price: s.price_cents, qty });
       }

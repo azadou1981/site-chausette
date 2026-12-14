@@ -20,7 +20,7 @@ export function socksRouter(env: Env, db: Db) {
     const p = sockSchema.safeParse(req.body);
     if (p.success) return p.data;
     removeUpload(env, req.file?.filename);
-    err(res, 400, 'VALIDATION', 'Invalid input', p.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })));
+    err(res, 400, 'VALIDATION', 'Certains champs ne sont pas valides', p.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })));
   };
 
   r.get('/socks', (req, res) => {
@@ -36,13 +36,13 @@ export function socksRouter(env: Env, db: Db) {
 
   r.get('/socks/:id', (req, res) => {
     const row = get(Number(req.params.id));
-    return row ? res.json(toSock(row)) : err(res, 404, 'NOT_FOUND', 'Sock not found');
+    return row ? res.json(toSock(row)) : err(res, 404, 'NOT_FOUND', 'Chaussette introuvable');
   });
 
   r.post('/socks', ...admin, (req, res) => {
     const d = parse(req, res);
     if (!d) return;
-    if (!req.file) return err(res, 400, 'VALIDATION', 'Image is required');
+    if (!req.file) return err(res, 400, 'VALIDATION', 'Ajoutez une image');
     const id = Number(db.prepare('INSERT INTO socks (title, description, price_cents, image, stock) VALUES (?, ?, ?, ?, ?)').run(d.title, d.description, d.priceCents, req.file.filename, d.stock).lastInsertRowid);
     res.status(201).json(toSock(get(id)!));
   });
@@ -51,7 +51,7 @@ export function socksRouter(env: Env, db: Db) {
     const d = parse(req, res);
     if (!d) return;
     const old = get(Number(req.params.id));
-    if (!old) { removeUpload(env, req.file?.filename); return err(res, 404, 'NOT_FOUND', 'Sock not found'); }
+    if (!old) { removeUpload(env, req.file?.filename); return err(res, 404, 'NOT_FOUND', 'Chaussette introuvable'); }
     const image = req.file?.filename ?? old.image;
     db.prepare('UPDATE socks SET title = ?, description = ?, price_cents = ?, image = ?, stock = ? WHERE id = ?').run(d.title, d.description, d.priceCents, image, d.stock, old.id);
     if (req.file) removeUpload(env, old.image);
@@ -60,7 +60,7 @@ export function socksRouter(env: Env, db: Db) {
 
   r.delete('/socks/:id', requireAuth(env, db), requireAdmin, (req, res) => {
     const old = get(Number(req.params.id));
-    if (!old) return err(res, 404, 'NOT_FOUND', 'Sock not found');
+    if (!old) return err(res, 404, 'NOT_FOUND', 'Chaussette introuvable');
     db.prepare('DELETE FROM socks WHERE id = ?').run(old.id);
     removeUpload(env, old.image);
     res.status(204).end();

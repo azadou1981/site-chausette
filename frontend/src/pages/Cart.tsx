@@ -25,25 +25,25 @@ export default function Cart() {
     }
   }
 
-  if (!items.length) return <><h1>Your cart</h1><p>Your cart is empty. <Link to="/">Browse socks</Link></p></>
+  if (!items.length) return <><h1>Votre panier</h1><div className="card empty"><p>Votre panier est vide.</p><Link className="btn" to="/shop">Voir la boutique</Link></div></>
   return (
     <>
-      <h1>Your cart</h1>
+      <h1>Votre panier</h1>
       <ul className="cart-lines">
         {items.map((i) => (
           <li key={i.sockId} className="card cart-line">
             <img src={assetUrl(i.imageUrl)} alt="" />
-            <span className="grow">{i.title}<br />{euro(i.priceCents)}</span>
-            <label>Qty<span className="sr-only"> of {i.title}</span> <input type="number" min={0} max={99} value={i.qty} onChange={(e) => setQty(i.sockId, Number(e.target.value) || 0)} /></label>
-            <button className="link" onClick={() => setQty(i.sockId, 0)} aria-label={`Remove ${i.title}`}>Remove</button>
+            <span className="grow"><strong>{i.title}</strong><br />{euro(i.priceCents)}</span>
+            <label>Quantité<span className="sr-only"> de {i.title}</span> <input type="number" min={0} max={99} value={i.qty} onChange={(e) => setQty(i.sockId, Number(e.target.value) || 0)} /></label>
+            <button className="link" onClick={() => setQty(i.sockId, 0)} aria-label={`Retirer ${i.title}`}>Retirer</button>
           </li>
         ))}
       </ul>
-      <p className="price total">Total: {euro(totalCents)}</p>
+      <p className="price total">Total : {euro(totalCents)}</p>
       {error && <p className="error" role="alert">{error}</p>}
       {user
-        ? <button className="btn" disabled={busy} onClick={checkout}>Place order</button>
-        : <p><Link to="/login" state={{ from: '/cart' }}>Log in</Link> or <Link to="/register">register</Link> to check out.</p>}
+        ? <button className="btn" disabled={busy} onClick={checkout}>Commander</button>
+        : <p><Link to="/login" state={{ from: '/cart' }}>Connectez-vous</Link> ou <Link to="/register" state={{ from: '/cart' }}>créez un compte</Link> pour commander.</p>}
     </>
   )
 }

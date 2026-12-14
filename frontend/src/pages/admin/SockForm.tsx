@@ -32,10 +32,10 @@ export default function SockForm() {
   async function submit(e: FormEvent) {
     e.preventDefault()
     setError('')
-    const priceCents = Math.round(Number(price) * 100)
-    if (!title.trim() || !description.trim()) return setError('Title and description are required')
-    if (!Number.isFinite(priceCents) || priceCents <= 0) return setError('Price must be greater than 0')
-    if (!Number.isInteger(Number(stock)) || Number(stock) < 0) return setError('Stock must be a whole number, 0 or more')
+    const priceCents = Math.round(Number(price.replace(',', '.')) * 100)
+    if (!title.trim() || !description.trim()) return setError('Le nom et la description sont obligatoires')
+    if (!Number.isFinite(priceCents) || priceCents <= 0) return setError('Le prix doit être supérieur à 0')
+    if (!Number.isInteger(Number(stock)) || Number(stock) < 0) return setError('Le stock doit être un nombre entier, 0 ou plus')
     const fd = new FormData()
     fd.append('title', title.trim()); fd.append('description', description.trim())
     fd.append('priceCents', String(priceCents)); fd.append('stock', stock)
@@ -44,22 +44,22 @@ export default function SockForm() {
       await api(id ? `/socks/${id}` : '/socks', { method: id ? 'PUT' : 'POST', body: fd })
       navigate('/admin')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not save')
+      setError(err instanceof ApiError ? err.message : 'Enregistrement impossible')
     }
   }
 
   const shown = preview ?? (current ? assetUrl(current) : null)
   return (
     <form className="auth-form card" onSubmit={submit} noValidate>
-      <h1>{id ? 'Edit sock' : 'New sock'}</h1>
-      <div className="field"><label htmlFor="title">Title</label><input id="title" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+      <h1>{id ? 'Modifier la chaussette' : 'Nouvelle chaussette'}</h1>
+      <div className="field"><label htmlFor="title">Nom</label><input id="title" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
       <div className="field"><label htmlFor="desc">Description</label><textarea id="desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
-      <div className="field"><label htmlFor="price">Price (€)</label><input id="price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></div>
+      <div className="field"><label htmlFor="price">Prix (€)</label><input id="price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></div>
       <div className="field"><label htmlFor="stock">Stock</label><input id="stock" inputMode="numeric" value={stock} onChange={(e) => setStock(e.target.value)} /></div>
       <div className="field"><label htmlFor="image">Image</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>
-      {shown && <img src={shown} alt="Preview" className="preview" />}
+      {shown && <img src={shown} alt="Aperçu" className="preview" />}
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn" type="submit">Save</button>
+      <button className="btn" type="submit">Enregistrer</button>
     </form>
   )
 }

@@ -7,3 +7,6 @@ backend/uploads/
 e2e/node_modules/
 e2e/test-results/
 backend/uploads-e2e/
+photos/
+.athanor/
+.claude/

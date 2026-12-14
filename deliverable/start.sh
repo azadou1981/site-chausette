@@ -10,6 +10,8 @@ if [ ! -f ../backend/.env ]; then
   echo "Created backend/.env - the admin password is in it (ADMIN_EMAIL / ADMIN_PASSWORD)."
 fi
 [ -d ../backend/node_modules ] || (cd ../backend && npm install)
+# First run: catalogue and admin account, so that the shop does not open empty
+(cd ../backend && node --import tsx --env-file=.env src/seed.ts --if-new)
 (cd ../backend && PORT="$API_PORT" FRONTEND_ORIGIN="http://localhost:$WEB_PORT" node --import tsx --env-file=.env src/server.ts) & api=$!
 trap 'kill $api 2>/dev/null' EXIT INT TERM
 node serve.mjs "$WEB_PORT"
