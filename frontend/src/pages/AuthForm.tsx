@@ -9,10 +9,11 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const { login, register } = useAuth()
   const navigate = useNavigate()
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from ?? '/shop'
   const isRegister = mode === 'register'
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [formError, setFormError] = useState(() => (new URLSearchParams(useLocation().search).get('error') === 'google' ? 'Google sign-in failed, please try again' : ''))
+  const [formError, setFormError] = useState(() => (new URLSearchParams(location.search).get('error') === 'google' ? 'La connexion avec Google a échoué, réessayez' : ''))
   const [busy, setBusy] = useState(false)
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -22,9 +23,9 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     const email = String(f.get('email')).trim()
     const password = String(f.get('password'))
     const errs: Record<string, string> = {}
-    if (isRegister && !name) errs.name = 'Name is required'
-    if (!EMAIL_RE.test(email)) errs.email = 'Enter a valid email address'
-    if (isRegister ? password.length < 8 : !password) errs.password = isRegister ? 'Password must be at least 8 characters' : 'Password is required'
+    if (isRegister && !name) errs.name = 'Indiquez votre nom'
+    if (!EMAIL_RE.test(email)) errs.email = 'Indiquez une adresse e-mail valide'
+    if (isRegister ? password.length < 8 : !password) errs.password = isRegister ? 'Le mot de passe doit contenir au moins 8 caractères' : 'Indiquez votre mot de passe'
     setErrors(errs)
     setFormError('')
     if (Object.keys(errs).length) return
@@ -36,10 +37,10 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     } catch (err) {
       if (err instanceof ApiError) {
         const fields: Record<string, string> = {}
-        err.details?.forEach((d) => { fields[d.path] = d.message })
+        err.details?.forEach((d) => { fields[d.path] = 'Valeur non valide' })
         setErrors(fields)
         setFormError(err.message)
-      } else setFormError('Network error, please try again')
+      } else setFormError('Connexion au serveur impossible, réessayez')
     } finally {
       setBusy(false)
     }
@@ -55,14 +56,14 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <form className="card auth-form" onSubmit={onSubmit} noValidate>
-      <h1>{isRegister ? 'Create your account' : 'Log in'}</h1>
+      <h1>{isRegister ? 'Créer un compte' : 'Connexion'}</h1>
       {formError && <p role="alert" className="error">{formError}</p>}
-      {isRegister && field('name', 'Name', 'text', 'name')}
-      {field('email', 'Email', 'email', 'email')}
-      {field('password', 'Password', 'password', isRegister ? 'new-password' : 'current-password')}
-      <button className="btn" type="submit" disabled={busy}>{isRegister ? 'Register' : 'Log in'}</button>
+      {isRegister && field('name', 'Nom', 'text', 'name')}
+      {field('email', 'E-mail', 'email', 'email')}
+      {field('password', 'Mot de passe', 'password', isRegister ? 'new-password' : 'current-password')}
+      <button className="btn" type="submit" disabled={busy}>{isRegister ? 'Créer mon compte' : 'Se connecter'}</button>
       <a className="btn-google" href={`${API_URL}/api/auth/google`}>Continuer avec Google</a>
-      <p>{isRegister ? <>Already registered? <Link to="/login">Log in</Link></> : <>New here? <Link to="/register">Create an account</Link></>}</p>
+      <p>{isRegister ? <>Déjà inscrit ? <Link to="/login" state={{ from }}>Se connecter</Link></> : <>Pas encore de compte ? <Link to="/register" state={{ from }}>Créer un compte</Link></>}</p>
     </form>
   )
 }

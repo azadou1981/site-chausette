@@ -44,6 +44,6 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
   }
   if (res.status === 204) return undefined as T
   const data = await res.json().catch(() => null)
-  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'ERROR', data?.error?.message ?? 'Request failed', data?.error?.details)
+  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'ERROR', data?.error?.message ?? 'La requête a échoué', data?.error?.details)
   return data as T
 }

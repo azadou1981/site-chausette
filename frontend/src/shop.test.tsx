@@ -5,7 +5,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import Layout from './components/Layout'
-import Home from './pages/Home'
+import Landing from './pages/Landing'
+import Shop from './pages/Shop'
 import Product from './pages/Product'
 import Cart from './pages/Cart'
 
@@ -32,7 +33,8 @@ function renderAt(path: string) {
   return render(
     <AuthProvider><CartProvider><MemoryRouter initialEntries={[path]}>
       <Routes><Route element={<Layout />}>
-        <Route index element={<Home />} />
+        <Route index element={<Landing />} />
+        <Route path="shop" element={<Shop />} />
         <Route path="socks/:id" element={<Product />} />
         <Route path="cart" element={<Cart />} />
         <Route path="orders" element={<p>ORDERS</p>} />
@@ -45,34 +47,45 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 it('shows the grid, paginates and searches', async () => {
   mock(null)
-  renderAt('/')
-  expect(await screen.findByText('Red1')).toBeTruthy()
+  renderAt('/shop')
+  expect(await screen.findByRole('heading', { name: 'Red1' })).toBeTruthy()
   expect(screen.getByText('desc Red1')).toBeTruthy()
-  expect(screen.getByText('€12.50')).toBeTruthy()
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
-  expect(await screen.findByText('Red2')).toBeTruthy()
-  await userEvent.type(screen.getByLabelText('Search socks'), 'wool')
-  await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+  expect(screen.getByText('12,50 €')).toBeTruthy()
+  await userEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+  expect(await screen.findByRole('heading', { name: 'Red2' })).toBeTruthy()
+  await userEvent.type(screen.getByLabelText(/rechercher/i), 'wool')
+  await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }))
   await waitFor(() => expect(urls.some((u) => u.includes('q=wool') && u.includes('page=1'))).toBe(true))
 })
 
 it('adds from the product page to the cart and checks out', async () => {
   mock({ id: 1, name: 'Ann', email: 'a@b.c', role: 'user' })
   renderAt('/socks/2')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add to cart' }))
-  expect(await screen.findByText('Cart (1)')).toBeTruthy()
-  await userEvent.click(screen.getByText('Cart (1)'))
-  expect(await screen.findByText('Total: €12.50')).toBeTruthy()
-  await userEvent.click(screen.getByRole('button', { name: 'Place order' }))
+  await userEvent.click(await screen.findByRole('button', { name: /ajouter au panier/i }))
+  expect(await screen.findByText('Panier (1)')).toBeTruthy()
+  await userEvent.click(screen.getByText('Panier (1)'))
+  expect(await screen.findByText('Total : 12,50 €')).toBeTruthy()
+  await userEvent.click(screen.getByRole('button', { name: 'Commander' }))
   expect(await screen.findByText('ORDERS')).toBeTruthy()
   expect(posted).toEqual([{ items: [{ sockId: 2, qty: 1 }] }])
-  expect(screen.getByText('Cart (0)')).toBeTruthy()
+  expect(screen.getByText('Panier (0)')).toBeTruthy()
 })
 
 it('asks anonymous users to log in at checkout', async () => {
   mock(null)
   localStorage.setItem('chaussette.cart', JSON.stringify([{ sockId: 2, title: 'Blue', priceCents: 100, imageUrl: null, qty: 2 }]))
   renderAt('/cart')
-  expect(await screen.findByText('Total: €2.00')).toBeTruthy()
-  expect(screen.queryByRole('button', { name: 'Place order' })).toBeNull()
+  expect(await screen.findByText('Total : 2,00 €')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Commander' })).toBeNull()
+})
+
+it('presents the brand first, then leads into the shop filtered by style', async () => {
+  mock(null)
+  renderAt('/')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/uniques, comme vous/)
+  expect(await screen.findByRole('heading', { name: 'Red1' })).toBeTruthy()
+  await userEvent.click(screen.getByRole('link', { name: /têtes de mort/i }))
+  expect(await screen.findByRole('heading', { name: 'La boutique' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Têtes de mort' }).getAttribute('aria-pressed')).toBe('true')
+  await waitFor(() => expect(urls.some((u) => u.includes(`q=${encodeURIComponent('têtes de mort')}`))).toBe(true))
 })

@@ -25,6 +25,7 @@ function renderAt(path: string) {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<p>HOME</p>} />
+          <Route path="shop" element={<p>SHOP</p>} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
           <Route element={<RequireAuth />}><Route path="orders" element={<p>ORDERS</p>} /></Route>
@@ -38,17 +39,17 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 it('validates the login form client-side without calling the API', async () => {
   mockApi(null)
   renderAt('/login')
-  await userEvent.click(await screen.findByRole('button', { name: 'Log in' }))
-  expect(await screen.findByText('Enter a valid email address')).toBeTruthy()
-  expect(screen.getByText('Password is required')).toBeTruthy()
+  await userEvent.click(await screen.findByRole('button', { name: 'Se connecter' }))
+  expect(await screen.findByText('Indiquez une adresse e-mail valide')).toBeTruthy()
+  expect(screen.getByText('Indiquez votre mot de passe')).toBeTruthy()
 })
 
 it('shows the server error on a failed login', async () => {
   mockApi(null, () => json({ error: { code: 'INVALID', message: 'Invalid email or password' } }, 401))
   renderAt('/login')
-  await userEvent.type(await screen.findByLabelText('Email'), 'a@b.co')
-  await userEvent.type(screen.getByLabelText('Password'), 'secret')
-  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+  await userEvent.type(await screen.findByLabelText('E-mail'), 'a@b.co')
+  await userEvent.type(screen.getByLabelText('Mot de passe'), 'secret')
+  await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
   expect((await screen.findByRole('alert')).textContent).toMatch(/invalid email or password/i)
 })
 
@@ -56,27 +57,27 @@ it('logs in, updates the header and redirects', async () => {
   const user = { id: 1, name: 'Ann', email: 'a@b.co', role: 'user' }
   mockApi(null, () => json({ user }))
   renderAt('/login')
-  await userEvent.type(await screen.findByLabelText('Email'), 'a@b.co')
-  await userEvent.type(screen.getByLabelText('Password'), 'secret')
-  await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
-  expect(await screen.findByText('HOME')).toBeTruthy()
-  expect(screen.getByRole('button', { name: /log out \(ann\)/i })).toBeTruthy()
+  await userEvent.type(await screen.findByLabelText('E-mail'), 'a@b.co')
+  await userEvent.type(screen.getByLabelText('Mot de passe'), 'secret')
+  await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+  expect(await screen.findByText('SHOP')).toBeTruthy()
+  expect(screen.getByRole('button', { name: /déconnexion \(ann\)/i })).toBeTruthy()
 })
 
 it('register requires a password of 8+ characters', async () => {
   mockApi(null)
   renderAt('/register')
-  await userEvent.type(await screen.findByLabelText('Name'), 'Ann')
-  await userEvent.type(screen.getByLabelText('Email'), 'a@b.co')
-  await userEvent.type(screen.getByLabelText('Password'), 'short')
-  fireEvent.click(screen.getByRole('button', { name: 'Register' }))
-  expect(await screen.findByText(/at least 8 characters/)).toBeTruthy()
+  await userEvent.type(await screen.findByLabelText('Nom'), 'Ann')
+  await userEvent.type(screen.getByLabelText('E-mail'), 'a@b.co')
+  await userEvent.type(screen.getByLabelText('Mot de passe'), 'short')
+  fireEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }))
+  expect(await screen.findByText(/au moins 8 caractères/)).toBeTruthy()
 })
 
 it('guards: anonymous goes to login, user cannot open admin, admin can', async () => {
   mockApi(null)
   renderAt('/orders')
-  expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy()
+  expect(await screen.findByRole('heading', { name: 'Connexion' })).toBeTruthy()
 })
 it('redirects a non-admin away from /admin', async () => {
   mockApi({ id: 2, name: 'U', email: 'u@b.co', role: 'user' })

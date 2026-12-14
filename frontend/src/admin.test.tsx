@@ -47,7 +47,7 @@ it('lists socks and deletes after confirmation', async () => {
   vi.spyOn(window, 'confirm').mockReturnValue(true)
   renderAt('/admin')
   expect(await screen.findByText('Wool')).toBeTruthy()
-  await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }))
   await waitFor(() => expect(calls.some((c) => c.method === 'DELETE' && c.url.endsWith('/socks/3'))).toBe(true))
 })
 
@@ -55,7 +55,7 @@ it('does not delete when the confirmation is declined', async () => {
   mock('admin')
   vi.spyOn(window, 'confirm').mockReturnValue(false)
   renderAt('/admin')
-  await userEvent.click(await screen.findByRole('button', { name: 'Delete' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Supprimer' }))
   expect(calls.some((c) => c.method === 'DELETE')).toBe(false)
 })
 
@@ -63,12 +63,12 @@ it('creates a sock with an image upload and shows a preview', async () => {
   mock('admin')
   URL.createObjectURL = vi.fn(() => 'blob:x'); URL.revokeObjectURL = vi.fn()
   renderAt('/admin/socks/new')
-  await userEvent.type(await screen.findByLabelText('Title'), 'Stripe')
+  await userEvent.type(await screen.findByLabelText('Nom'), 'Stripe')
   await userEvent.type(screen.getByLabelText('Description'), 'Nice')
-  await userEvent.type(screen.getByLabelText('Price (€)'), '7.5')
+  await userEvent.type(screen.getByLabelText('Prix (€)'), '7,5')
   await userEvent.upload(screen.getByLabelText('Image'), new File(['x'], 'a.png', { type: 'image/png' }))
-  expect(screen.getByAltText('Preview')).toBeTruthy()
-  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(screen.getByAltText('Aperçu')).toBeTruthy()
+  await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
   await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/socks'))).toBe(true))
   const fd = calls.find((c) => c.method === 'POST' && c.url.endsWith('/socks'))!.body as FormData
   expect(fd.get('priceCents')).toBe('750')
@@ -78,10 +78,10 @@ it('creates a sock with an image upload and shows a preview', async () => {
 it('rejects an invalid price client-side', async () => {
   mock('admin')
   renderAt('/admin/socks/new')
-  await userEvent.type(await screen.findByLabelText('Title'), 'S')
+  await userEvent.type(await screen.findByLabelText('Nom'), 'S')
   await userEvent.type(screen.getByLabelText('Description'), 'D')
-  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-  expect((await screen.findByRole('alert')).textContent).toMatch(/price/i)
+  await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect((await screen.findByRole('alert')).textContent).toMatch(/prix/i)
 })
 
 it('shows all orders to the admin and blocks a regular user', async () => {
